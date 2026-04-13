@@ -1,0 +1,68 @@
+---
+description: WaveMaker styling system rules — no inline styles, design tokens only, widget part structure
+alwaysApply: true
+---
+
+# WaveMaker Styling System
+
+- **NO inline styles in markup** — all visual styling through design tokens ONLY
+- Widgets have multi-part style structures (root, text, icon, header, content, footer, etc.)
+- Style precedence: theme defaults < foundation tokens < design tokens < CSS classes < dynamic overrides
+- **Foundation tokens first, custom tokens second** — check WaveMaker's built-in global tokens and component appearances before generating custom ones. Only create custom tokens for what differs from the foundation.
+- Design tokens must target specific widget parts using dot notation (e.g., `title.color`, `footer.background`)
+- Markup contains ONLY structural, behavioral, data, and content props
+- Paired tags only (never self-closing), no space between tags for widgets without children
+- Page-level padding on `wm-page-content`, NOT on individual children
+- **ALL page content inside `wm-page-content`** — custom bottom bars use `position="fixed"` inside `wm-page-content`. Exception: `wm-mobile-tabbar` goes OUTSIDE `<wm-content>`, directly inside `<wm-page>` (framework handles positioning)
+- **Container-only layout** — NEVER use `wm-layoutgrid`, `wm-gridrow`, `wm-gridcolumn`. Use `wm-container` with `direction="row"` and child `width` props for multi-column layouts
+- **`wm-listtemplate` IS an AutoLayout host** — supports `direction`, `gap`, `alignment`, `wrap`, `columngap`, `width`, `height` directly. NEVER wrap a `wm-container` inside `wm-listtemplate` just for layout. Put layout props on the template itself. Only use child containers for nested sub-layouts.
+- **Semantic widgets first** — ALWAYS use the proper semantic widget (`wm-select`, `wm-number`, `wm-rating`, etc.) and style via design tokens. Never decompose into primitives (label + icon + container) to match a design — functional correctness over pixel-perfect UI.
+- **`wm-chips` for filter/pill rows** — Horizontal row of text pills, filters, or categories (e.g., "All", "Unread", "Popular") → ALWAYS `wm-chips` with `selectionmode="single"`, `datafield="dataValue"`, `displayfield="dataValue"`, `datavalue="<selected>"`, `searchable="false"`. NEVER use `wm-list`+`wm-button`, `wm-list`+`wm-label`, or manual containers with buttons for this pattern. `wm-chips` has built-in selected state via `states.active` tokens.
+- **`datafield` required on dataset widgets** — `wm-chips`, `wm-select`, `wm-checkboxset`, `wm-radioset`, `wm-switch` MUST have `datafield` set to match the variable's dataSet field name. Missing `datafield` = widget silently renders empty.
+- Widget defaults matter: button has padding 12/24, borderRadius 32px (pill!), rating `showcaptions` defaults true, etc.
+
+## Inline Style Attributes NEVER Allowed in Markup
+
+`backgroundcolor`, `color`, `fontsize`, `fontweight`, `fontfamily`, `borderradius`, `borderwidth`, `bordercolor`, `margin`, `opacity`
+
+**Exception**: `padding` (and `paddingtop`/`paddingright`/`paddingbottom`/`paddingleft`) IS a valid direct prop on `wm-container` and `wm-listtemplate` — it's a structural layout prop, not an inline style.
+
+These must ALL go through design token JSON files instead.
+
+## Layout Rules
+
+- **Container-only layout** — NEVER use `wm-layoutgrid`/`wm-gridrow`/`wm-gridcolumn`. For multi-column layouts, use `wm-container` with `direction="row"` and set child widths (e.g., `width="48%"` for 2 columns).
+- **`wm-listtemplate` is an AutoLayout host** — Put `direction`, `gap`, `alignment`, `width`, `height` directly on `wm-listtemplate`. Do NOT add wrapper containers just for layout.
+- **All page content inside `wm-page-content`** — Custom bottom bars use `position="fixed"`. Exception: `wm-mobile-tabbar` placed outside `<wm-content>`, inside `<wm-page>`.
+
+## Foundation Token System
+
+WaveMaker provides global design tokens and built-in component appearances. Check these BEFORE generating custom tokens:
+
+- **Global colors**: `color.primary`, `color.secondary`, `color.success`, `color.warning` (gold — used for rating stars), `color.error`, `color.surface`, `color.on-surface`
+- **Typography**: h1-h6, body.large/medium/small, label.large/medium/small, p
+- **Spacing**: space.0 through space.12 (4px increments)
+- **Radius**: radius.none/xxs/xs/sm/md/lg/xl/xxl/pill/circle
+- **Elevation**: elevation.shadow.1-5 and none
+- **Component built-ins**: `btn.filled/outlined/text/icon`, `container.outlined/elevated`, `label.default(h1-h6)/text(status)/label(badge)`, `rating` default gold stars
+
+## Critical Widget Defaults to Override
+
+These built-in defaults cause the most visual mismatches. ALWAYS check if the design contradicts them and generate explicit token overrides:
+
+- **wm-select**: ALWAYS use `wm-select` for all dropdown/selector patterns — NEVER decompose into label+icon primitives. For inline selects inside styled containers (pill rows), use the Inline Select Override Template to strip chrome: `min-width: 0px`, `border: none`, `background: transparent`, `padding: 0px`, **plus `arrow-button` overrides** (`background-color: transparent`, `padding: 0px`, `border-width: 0px`, `border-style: none`, `border-color: transparent`). Missing arrow-button overrides leaves the chevron area with default chrome even when the select root is transparent.
+- **wm-button icon-only**: defaults are `padding: 12/24px`, `minHeight: 40px`, `borderRadius: 32px` (pill-shaped!) — zero out padding, set explicit height/width, override radius
+- **wm-rating compact**: default `icon.size: 32px` (set `icon.size` to 12-16px for inline ratings), `padding: 8px`
+- **wm-rating color**: Foundation default is GOLD (#ffae00 via `color.warning`). Do NOT override unless the design shows a different star color. Never substitute the page accent/primary color.
+- **wm-list flat styling**: `item.*` sub-part tokens DO NOT WORK in RN. Use ROOT-level `list` tokens + a separate `list-template/list-template.json` token with `background.color: "transparent"` to neutralize the white background. Style inner content via containers/labels inside the template.
+- **wm-list visibility**: Without `navigation="None"` and `pagesize`, lists may paginate and hide items — always set these when design shows all items
+- **wm-search**: `borderRadius: 28px`, `text.minHeight: 56px` — override for non-pill or compact search bars
+- **wm-picture**: `width: 270px` — always set explicit width prop, never rely on default
+- **wm-select default value**: Always set `datavalue` on selects/labels to match the selected option shown in the design
+- **CRITICAL alignment rule**: `alignment="center"` is ONLY valid with `gap="auto"` (auto-gap matrix). With numeric gaps (e.g., `gap="0"`, `gap="8"`), use the fixed-gap values: `top-left`, `top-center`, `top-right`, `middle-left`, `middle-center`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`. Using `alignment="center"` with a numeric gap silently falls back to `top-left`.
+- **Fixed-position elements (FAB, floating buttons, bottom bars)**: Only `wm-container` supports `position="fixed"` + `positionvalue="top right bottom left"`. Other widgets do NOT have position props. Wrap any fixed element in a container. FAB bottom-right: `positionvalue="auto 16px 16px auto"`. Bottom bar: `positionvalue="auto auto 0px auto"`.
+- **wm-carousel full-bleed hero**: Default `slide.paddingHorizontal: 16px` creates side gaps on each slide. Default `slide.transform: scale(0.8)` shrinks inactive slides. For full-width hero carousels, override: `slide.padding: "0px"`, `slide.transform: "none"`. Set `controls="indicators"` for dots only (default `"both"` adds large prev/next arrows).
+- **wm-mobile-tabbar on dark pages**: Tab bar colors (`menu.backgroundColor`, `tabLabel.color`, `tabIcon.icon.color`) come from theme-level variables that default to WHITE/light. These CANNOT be overridden via per-page design tokens. **For dark-themed pages, use a custom container tab bar** with `position="fixed" positionvalue="auto auto 0px auto"` and dark background tokens instead.
+- **Horizontal list scrollbar**: Always set `hidehorizontalscrollbar="true"` on `wm-list` with `direction="row"` — without this, a visible scrollbar appears at the bottom.
+- **Text overlay on images**: When text is rendered ON TOP of an image (hero banners, media cards), use `wm-container position="relative"` wrapping `wm-picture` + overlay `wm-container position="absolute" positionvalue="0px 0px 0px 0px"` with text. NEVER stack text below the image in a separate container.
+- **Full-bleed page padding**: When design has edge-to-edge hero/banner, set `padding="0px"` on `wm-page-content` and add per-section `paddingleft`/`paddingright` to non-full-bleed sections.

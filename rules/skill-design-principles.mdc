@@ -1,0 +1,15 @@
+---
+description: Skill design principles — token-efficient, reference-based, accurate skills
+alwaysApply: false
+globs: "**/*.md"
+---
+
+# Skill Design Principles
+
+Skills must use minimal tokens/context. Use reference pointers instead of inline content — gather only required info, no extras. Every rule and pattern must be accurate.
+
+- Keep `SKILL.md` as lean workflow + pointers to reference files
+- Reference files should be focused, no redundancy between files
+- No duplicated content between `SKILL.md` and references
+- Challenge each piece of information: does the agent really need this?
+- Bloated skills waste context and reduce quality

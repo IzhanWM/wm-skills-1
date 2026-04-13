@@ -1,0 +1,12 @@
+Step 1: "Analyze this screenshot and output a structured layout plan (JSON)"
+         → 30-60s thinking, small output
+
+Step 2: "Using this layout plan, generate the WaveMaker markup"
+         → 60-120s thinking, focused on markup only
+
+Step 3: "Using this markup, generate the design tokens"
+         → 60-90s thinking, mechanical token generation
+
+Step 4: "Using this markup, generate the variables.json"
+         → 30-60s thinking, mechanical variable generation
+follow these step by step without skipping anything and sequentially and generate in the output folder
