@@ -39,7 +39,7 @@ Generate correct WaveMaker form markup, design tokens, and variables. This skill
 ```xml
 <wm-form name="myForm" title="Form Title" subheading="Optional subtitle"
   dataset="bind:Variables.myVar" formdata="bind:Variables.myVar.dataSet"
-  defaultmode="Edit" messagelayout="Inline"
+ messagelayout="Inline"
   postmessage="Saved successfully" errormessage="Save failed"
   on-beforesubmit="onBeforeSubmit($event, widget, formData)"
   on-success="onSuccess($event, widget, data)"
@@ -329,20 +329,41 @@ form.submit()
 
 | Part | CSS Class | Token prefix |
 |---|---|---|
-| Root | `.app-form` | `--wm-form-*` |
+| Root | `.app-form` | `--wm-form-wrapper-*` |
 | Header | `.app-form-header` | `--wm-form-header-*` |
+| Header title | `.app-form-title` | `--wm-form-header-title-*` |
+| Header subtitle | `.app-form-sub-title` | `--wm-form-header-sub-title-*` |
 | Body | `.app-form-body` | `--wm-form-body-*` |
 | Footer | `.app-form-footer` | `--wm-form-footer-*` |
 | Field | `.app-form-field` | `--wm-form-field-*` |
 | Field error | `.app-form-field-error-msg` | `--wm-form-error-*` |
 | Label | `.form-label` | `--wm-form-controls-label-*` |
+| Placeholder | `.app-*-place-holder-*`, `.app-select-placeholderText` | `--wm-form-controls-placeholder-color` |
 | Input | `.app-input` | `--wm-form-controls-*` |
+| Input (focused) | `.app-input-focused` | `--wm-form-controls-*` |
+| Input (disabled) | `.app-input-disabled`, `.app-select-disabled` | `--wm-form-controls-*` |
+| Floating label | `.app-*-with-label .app-text-*-flotaing-label` | `--wm-form-controls-floating-*` |
 
 ### Design Token Files for Forms
 
-When generating form tokens, create files for:
-- `form-wrapper/form-wrapper.json` — root, header, body, footer styling
-- Individual field widget tokens (e.g., `text/text.json`, `select/select.json`) as needed
+Every form output requires deciding which of these two files to generate. They are independent — generate one, both, or neither depending on what the design overrides.
+
+| File | Root key | Controls | Generate when… |
+|---|---|---|---|
+| `form-wrapper/form-wrapper.json` | `"form"` | Form shell: background, padding, border, header, body, footer | Design overrides the form container's background, border, header/footer padding, or title color |
+| `form-controls/form-controls.json` | `"form-controls"` | ALL input widgets: border, background, label, placeholder, focus/disabled states | Design specifies a custom input border color, input background, label color, placeholder color, or error text color |
+
+**Both files are needed** for a typical branded form that has both a styled container AND styled inputs.
+
+**Do NOT generate `text/text.json`, `select/select.json`, or other per-widget token files for form inputs.** Those files apply to standalone widgets used outside forms. Inside a `<wm-form>`, all input styling goes through `form-controls/form-controls.json`. The only exception is a `<wm-select>` used as an inline country-code/prefix picker embedded in a container alongside an input — that is a standalone select, not a form-field, and uses `select/select.json`.
+
+### CRITICAL: form-wrapper.json Top-Level Key
+
+> **The top-level key in `form-wrapper/form-wrapper.json` is `"form"` — NOT `"form-wrapper"`.**
+
+The filename is `form-wrapper.json` but the JSON root object uses `"form"` as its key. Always use `"form"`, never `"form-wrapper"`.
+
+For the full property structure, correct types, and worked examples see [references/form-token-schema.md](references/form-token-schema.md).
 
 ### Key Foundation Defaults
 
@@ -407,3 +428,17 @@ Forms aren't always obvious. The AI frequently decomposes these into containers 
 
 For detailed architecture and runtime internals, see [references/form-architecture.md](references/form-architecture.md).
 For concrete markup examples, see [references/form-markup-examples.md](references/form-markup-examples.md).
+
+---
+
+## 9. Form-Field & Form-Controls Styling
+
+Two token files govern form styling. `form-wrapper/form-wrapper.json` (root key `"form"`) styles the form shell. `form-controls/form-controls.json` (root key `"form-controls"`) styles every input widget — text, number, textarea, select, checkbox, radioset, toggle — plus labels, placeholders, and focus/disabled states.
+
+**Key difference in how overrides work:**
+- `form-wrapper` uses the `appearances` system — the `<wm-form>` has a `variant` attribute, so overrides go in `appearances["variant-name"].mapping`. Do NOT write meta or base mapping — only what differs.
+- `form-controls` has no appearance variants (`<wm-form-field>` has no `variant` attribute). Override the base `mapping` directly. Only include properties that differ from defaults.
+
+**Floating label rules:** Supported on `text`, `password`, `number`, `textarea`, `date`, `time`, `datetime`, `currency`. NOT supported on `select`, `checkbox`, `radioset`, `toggle`. Enabled via `captionposition="floating"` on `<wm-form>`. Note: the LESS class has a typo — `flotaing` not `floating` — do not correct it.
+
+For the complete property structure, correct token types, and a worked example for each file see [references/form-token-schema.md](references/form-token-schema.md).
