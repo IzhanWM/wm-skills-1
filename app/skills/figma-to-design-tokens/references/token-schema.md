@@ -150,7 +150,7 @@ When the design value does NOT match any foundation token, use a literal value (
 "border": {
   "width": { "value": "{border.width.0.value}", "type": "border" },
   "style": { "value": "none", "type": "border" },
-  "color": { "value": "transparent", "type": "color" }
+  "color": { "value": "{color.transparent.@.value}", "type": "color" }
 },
 "shadow": { "value": "none", "type": "radius" },
 "padding": { "value": "{space.0.value} {space.6.value}", "type": "space" },
@@ -204,26 +204,22 @@ When the design value does NOT match any foundation token, use a literal value (
   "style": { "value": "{border.style.base.value}", "type": "radius" },
   "color": { "value": "{color.primary.@.value}", "type": "color" }
 },
-"padding": {
-  "left": { "value": "{space.0.value}", "type": "space" },
-  "right": { "value": "{space.0.value}", "type": "space" },
-  "top": { "value": "{space.0.value}", "type": "space" },
-  "bottom": { "value": "{space.0.value}", "type": "space" }
-}
+"padding": { "value": "{space.0.value}", "type": "space" }
 ```
 - `background-color` FLAT KEY (not `background` or `background.color`)
 - `border.radius` INSIDE border
-- `padding` uses LONGHAND (per-side)
+- `padding` uses SHORTHAND (same as other components)
+- `text.decoration` for underline/line-through/none (CSS variable: `--wm-label-text-decoration`)
 
 #### `list`
 ```json
 "background": {
-  "color": { "value": "transparent", "type": "color" }
+  "color": { "value": "{color.transparent.@.value}", "type": "color" }
 },
 "border": {
   "style": { "value": "{border.style.base.value}", "type": "border" },
   "width": { "value": "{border.width.0.value}", "type": "border" },
-  "color": { "value": "transparent", "type": "color" },
+  "color": { "value": "{color.transparent.@.value}", "type": "color" },
   "radius": { "value": "{radius.none.value}", "type": "radius" }
 },
 "padding": { "value": "{space.0.value}", "type": "space" }
@@ -240,7 +236,7 @@ When the design value does NOT match any foundation token, use a literal value (
 "border": {
   "style": { "value": "{border.style.base.value}", "type": "border" },
   "width": { "value": "{border.width.0.value}", "type": "border" },
-  "color": { "value": "transparent", "type": "color" },
+  "color": { "value": "{color.transparent.@.value}", "type": "color" },
   "radius": { "value": "{radius.sm.value}", "type": "radius" }
 },
 "box-shadow": { "value": "{elevation.shadow.1.value}", "type": "radius" },
@@ -313,7 +309,7 @@ When the design value does NOT match any foundation token, use a literal value (
 | bg color | `background` | `background.color` | `background-color` | `background.color` | `background.color` | `background` | — | — |
 | radius | `radius` | `border.radius` | `border.radius` | `border.radius` | `border.radius` | `radius` | — | — |
 | shadow | `shadow` | `box-shadow` | — | — | `box-shadow` | — | — | — |
-| padding | shorthand | shorthand | longhand | shorthand | shorthand | shorthand | — | shorthand |
+| padding | shorthand | shorthand | shorthand | shorthand | shorthand | shorthand | — | shorthand |
 | icon size | `icon.size` | — | — | — | — | — | `font-size` | `icon.size` |
 | bg type | `color` | `color` | `color` | `color` | `color` | `color` | — | — |
 | radius type | `radius` | `radius` | `radius` | `radius` | `radius` | `radius` | — | — |
@@ -370,23 +366,52 @@ When the design value does NOT match any foundation token, use a literal value (
 "border": {
   "style": { "value": "none", "type": "border" },
   "width": { "value": "{border.width.0.value}", "type": "border" },
-  "color": { "value": "transparent", "type": "color" },
+  "color": { "value": "{color.transparent.@.value}", "type": "color" },
   "radius": { "value": "{radius.none.value}", "type": "radius" }
 }
 ```
+
+## Shorthand Property Support
+
+**`padding`, `margin`, `border.width`, and `border.radius` ALL support CSS shorthand values.** Use shorthand format — NEVER use longhand (per-side sub-properties like `padding.top`, `padding.left`, `border.width.top`, etc.).
+
+Shorthand formats (same as CSS):
+- **1 value** — all sides: `"16px"` or `"{space.4.value}"`
+- **2 values** — vertical horizontal: `"4px 8px"` or `"{space.1.value} {space.2.value}"`
+- **4 values** — top right bottom left: `"{border.width.0.value} {border.width.0.value} {border.width.1.value} {border.width.0.value}"` or `"{space.0.value} {space.0.value} {space.1.value} {space.0.value}"`
+
+You can mix foundation token references and literal values in the same shorthand string.
 
 ### Padding — shorthand (all sides equal)
 ```json
 "padding": { "value": "{space.4.value}", "type": "space" }
 ```
 
-### Padding — longhand (sides differ)
+### Padding — shorthand (vertical/horizontal differ)
 ```json
-"padding": {
-  "top": { "value": "14px", "type": "space" },
-  "bottom": { "value": "14px", "type": "space" },
-  "left": { "value": "20px", "type": "space" },
-  "right": { "value": "20px", "type": "space" }
+"padding": { "value": "{space.1.value} {space.2.value}", "type": "space" }
+```
+
+### Padding — shorthand (all sides differ)
+```json
+"padding": { "value": "{space.2.value} {space.4.value} {space.2.value} {space.4.value}", "type": "space" }
+```
+
+### Border Width — shorthand (bottom-only border)
+When the design shows a border on only ONE side (e.g., bottom border on a text label), use 4-value shorthand with `0px` for the sides without a border:
+```json
+"border": {
+  "width": { "value": "{border.width.0.value} {border.width.0.value} {border.width.1.value} {border.width.0.value}", "type": "border" },
+  "style": { "value": "{border.style.solid.value}", "type": "border" },
+  "color": { "value": "{color.primary.@.value}", "type": "color" }
+}
+```
+⚠️ **CRITICAL**: If the design shows a border on only one side, do NOT set `border.width` to `0` or `{border.width.0.value}`. That removes ALL borders. Use shorthand: `"{border.width.0.value} {border.width.0.value} {border.width.1.value} {border.width.0.value}"` (bottom only), `"{border.width.0.value} {border.width.0.value} {border.width.0.value} {border.width.1.value}"` (left only), `"{border.width.1.value} {border.width.0.value} {border.width.0.value} {border.width.0.value}"` (top only), `"{border.width.0.value} {border.width.1.value} {border.width.0.value} {border.width.0.value}"` (right only).
+
+### Border Radius — shorthand (top corners only)
+```json
+"border": {
+  "radius": { "value": "{radius.sm.value} {radius.sm.value} {radius.none.value} {radius.none.value}", "type": "radius" }
 }
 ```
 
@@ -475,12 +500,7 @@ Tokens target specific **parts** of a widget. Use dot notation for part-specific
             "color": { "value": "#E8E8E8ff", "type": "color" },
             "radius": { "value": "{radius.pill.value}", "type": "radius" }
           },
-          "padding": {
-            "top": { "value": "14px", "type": "space" },
-            "bottom": { "value": "14px", "type": "space" },
-            "left": { "value": "20px", "type": "space" },
-            "right": { "value": "20px", "type": "space" }
-          }
+          "padding": { "value": "14px 20px", "type": "space" }
         }
       }
     }
@@ -500,7 +520,7 @@ Tokens target specific **parts** of a widget. Use dot notation for part-specific
           "border": {
             "width": { "value": "{border.width.0.value}", "type": "border" },
             "style": { "value": "none", "type": "border" },
-            "color": { "value": "transparent", "type": "color" }
+            "color": { "value": "{color.transparent.@.value}", "type": "color" }
           },
           "height": { "value": "36px", "type": "space" },
           "min-width": { "value": "36px", "type": "space" },
@@ -547,21 +567,21 @@ When a `wm-select` is embedded inside a styled container (like a pill selector r
 {
   "min-width": { "value": "{space.0.value}", "type": "space" },
   "background": {
-    "color": { "value": "transparent", "type": "color" }
+    "color": { "value": "{color.transparent.@.value}", "type": "color" }
   },
   "border": {
     "width": { "value": "{border.width.0.value}", "type": "border" },
     "style": { "value": "none", "type": "border" },
-    "color": { "value": "transparent", "type": "color" },
+    "color": { "value": "{color.transparent.@.value}", "type": "color" },
     "radius": { "value": "{radius.none.value}", "type": "radius" }
   },
   "padding": { "value": "{space.0.value}", "type": "space" },
   "arrow-button": {
-    "background-color": { "value": "transparent", "type": "color" },
+    "background-color": { "value": "{color.transparent.@.value}", "type": "color" },
     "padding": { "value": "{space.0.value}", "type": "space" },
     "border-width": { "value": "{border.width.0.value}", "type": "border" },
     "border-style": { "value": "none", "type": "border" },
-    "border-color": { "value": "transparent", "type": "color" }
+    "border-color": { "value": "{color.transparent.@.value}", "type": "color" }
   }
 }
 ```
@@ -583,6 +603,7 @@ When a `wm-select` is embedded inside a styled container (like a pill selector r
 - When a design has sub-part styling (e.g., card title color differs from body), use part-prefixed tokens
 - Root-level tokens (no prefix) apply to the widget's root/container part
 - **Always check the Widget Default Overrides Checklist above** before writing tokens
+- **Use shorthand for `padding`, `margin`, `border.width`, and `border.radius`** — NEVER use longhand sub-properties (`padding.top`, `padding.left`, etc.). Use CSS shorthand: 1 value (all sides), 2 values (vertical horizontal), or 4 values (top right bottom left). For single-side borders, use `"{border.width.0.value} {border.width.0.value} {border.width.1.value} {border.width.0.value}"` — NOT `border.width: 0`.
 
 ## Common Token Mistakes
 
@@ -598,3 +619,6 @@ When a `wm-select` is embedded inside a styled container (like a pill selector r
 | Root key `"button"` | Root key `"btn"` | Buttons use `btn` prefix |
 | `{ "btn": { "x": { "mapping": ... } } }` | `{ "btn": { "appearances": { "x": { "mapping": ... } } } }` | Missing `appearances` level |
 | `"border.color": { "value": "..." }` | `"border": { "color": { "value": "..." } }` | Must be nested object |
+| `"border": { "width": { "value": "{border.width.0.value}" } }` (design has bottom-only border) | `"border": { "width": { "value": "{border.width.0.value} {border.width.0.value} {border.width.1.value} {border.width.0.value}" } }` | `0` removes ALL borders; use shorthand for single-side borders |
+| `"padding": { "top": {...}, "bottom": {...}, "left": {...}, "right": {...} }` | `"padding": { "value": "14px 20px", "type": "space" }` | Longhand padding removed; use shorthand (1, 2, or 4 values) |
+| `"border": { "radius": { "value": "{radius.none.value}" } }` (design has top-only rounding) | `"border": { "radius": { "value": "{radius.sm.value} {radius.sm.value} 0px 0px" } }` | Use shorthand for per-corner radius |

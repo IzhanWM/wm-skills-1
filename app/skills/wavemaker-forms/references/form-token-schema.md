@@ -2,6 +2,26 @@
 
 Property structure reference for the two form token files, derived from the canonical WaveMaker Foundation CSS source. Follow this exactly — wrong property paths or types produce CSS variables the component never reads.
 
+## MANDATORY: Global Token First — Static Value Last
+
+**Every token value MUST use a global foundation token reference when one exists.** Static/literal values are the LAST RESORT, used ONLY when no matching global token exists (e.g., custom hex colors, non-standard sizes outside the scale).
+
+**Before writing ANY value**, check these scales:
+- `transparent` → `{color.transparent.@.value}` (NEVER literal `"transparent"`)
+- `solid` → `{border.style.solid.value}` or `{border.style.base.value}` (NEVER literal `"solid"`)
+- `none` (border style) → literal `"none"` (OK — `{border.style.none.value}` does NOT exist)
+- `0px` → `{space.0.value}` or `{border.width.0.value}` depending on context
+- `1px` border → `{border.width.1.value}`, `2px` → `{border.width.2.value}`
+- Spacing: `4px`→`{space.1.value}`, `8px`→`{space.2.value}`, `12px`→`{space.3.value}`, `16px`→`{space.4.value}`, etc.
+- Radius: `4px`→`{radius.xs.value}`, `8px`→`{radius.sm.value}`, `12px`→`{radius.md.value}`, etc.
+- Colors: check `{color.primary.@.value}`, `{color.error.@.value}`, `{color.on-surface.@.value}`, `{color.outline.variant.value}`, etc.
+- Font size: `12px`→`{body.small.font-size.value}`, `14px`→`{body.medium.font-size.value}`, `16px`→`{body.large.font-size.value}`
+- Font weight: `{font.weight.400.value}`, `{font.weight.500.value}`, `{font.weight.600.value}`, `{font.weight.700.value}`
+
+Use literal values ONLY when no foundation token matches (custom hex colors, non-standard sizes).
+
+**Shorthand support**: `padding`, `border.width`, and `border.radius` support CSS shorthand values (1, 2, or 4 values). For single-side borders use `"{border.width.0.value} {border.width.0.value} {border.width.1.value} {border.width.0.value}"` (bottom only). NEVER use longhand sub-properties like `padding.top`, `padding.left`.
+
 ---
 
 ## How form-controls tokens reach every input widget
@@ -166,7 +186,7 @@ Controls the form shell: outer container, header (title + subtitle), body (field
 
 **Matching markup:**
 ```xml
-<wm-form name="loginForm" class="form-wrapper-login" variant="login"
+<wm-form name="loginForm" class="form-login" variant="login"
   captionposition="top" messagelayout="Inline"
   on-beforesubmit="onLogin($event, widget, $data)">
 
@@ -190,7 +210,7 @@ Controls the form shell: outer container, header (title + subtitle), body (field
 
 Controls every input widget (text, number, textarea, select, checkbox, radioset, toggle) and its label, placeholder, and focus/disabled states. Applied via the `.app-input` CSS class and its state variants.
 
-**Override mechanism: base `mapping`.** `<wm-form-field>` has no `variant` attribute, so there is no appearance system here. Write only the properties that differ from defaults directly inside `mapping`. Never write `meta` — that is internal to the canonical file.
+**Override mechanism: base `mapping` + optional `appearances`.** `<wm-form-field>` takes a `variant` attribute. Uniform styling (all fields look the same) goes in the base `mapping`. When fields need distinct per-variant styling (e.g. a bordered email field vs a plain text field), add entries under `appearances["variant-name"].mapping` — the variant's mapping merges on top of the base mapping for fields carrying that variant. Never write `meta` — that is internal to the canonical file.
 
 ### Property structure (inside `mapping`)
 
@@ -267,6 +287,13 @@ Controls every input widget (text, number, textarea, select, checkbox, radioset,
     "background": { "value": "...", "type": "color" },
     "color":      { "value": "...", "type": "color" },
     "opacity":    { "value": "...", "type": "radius" }
+  },
+  "error": {
+    "border": {
+      "color": { "value": "...", "type": "color" },
+      "width": { "value": "...", "type": "space" }
+    },
+    "color": { "value": "...", "type": "color" }
   }
 }
 ```
@@ -279,6 +306,7 @@ Controls every input widget (text, number, textarea, select, checkbox, radioset,
 - `opacity` uses `"type": "radius"` (catch-all for non-standard CSS props)
 - `label.margin` splits into `vertical` / `horizontal`
 - `floating` is only relevant when `captionposition="floating"` — omit if not used
+- `states.error` is NOT used in base `mapping` — error tokens always go under `appearances["error"].mapping` in `border.color` and `color`. Do NOT emit `variant="error"` on any `wm-form-field` in markup; the form skill has no explicit error state UI
 
 **Foundation defaults (only override when the design differs):**
 
@@ -329,6 +357,16 @@ Controls every input widget (text, number, textarea, select, checkbox, radioset,
           "background": { "value": "#F9F5FFff", "type": "color" }
         }
       }
+    },
+    "appearances": {
+      "error": {
+        "mapping": {
+          "border": {
+            "color": { "value": "#D32F2Fff", "type": "color" }
+          },
+          "color": { "value": "#D32F2Fff", "type": "color" }
+        }
+      }
     }
   }
 }
@@ -342,6 +380,6 @@ Controls every input widget (text, number, textarea, select, checkbox, radioset,
 | `"background": { "color": { "value": "..." } }` | `"background": { "value": "...", "type": "color" }` | `background` is flat in both form files (not nested like container) |
 | `"border.width": { "type": "border" }` | `"border.width": { "type": "space" }` | Width uses `"space"` type in form files |
 | `"border.style": { "type": "border" }` | `"border.style": { "type": "style" }` for form-controls, `"type": "radius"` for form-wrapper | Different across the two files |
+| Putting error tokens in base `mapping.states.error` | Put them under `appearances["error"].mapping` with `border.color` and `color` | Form skill has no error state UI; error tokens are a variant, never in base mapping. Never add `variant="error"` to markup. |
 | Including `meta` in output | Omit `meta` entirely | Meta is internal to the canonical foundation file |
-| Using `appearances` in form-controls | Override `mapping` directly | form-controls has no variant/appearance system |
 | `"padding": { "top": ..., "left": ... }` in header/body/footer | `"padding": { "vertical": ..., "horizontal": ... }` | Form uses vertical/horizontal split, not TRBL |

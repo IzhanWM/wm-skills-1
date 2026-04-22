@@ -15,10 +15,10 @@
 ### What Goes in Design Tokens (NOT in markup)
 - `backgroundcolor`, `color` → token: `background.color`, `color`
 - `fontsize`, `fontweight`, `fontfamily` → token: `font-size`, `font-weight`, `font-family`
-- `borderradius` → token: `border.radius`
-- `borderwidth`, `bordercolor` → token: `border.width`, `border.color`
-- `padding` → token: `padding` (shorthand) or `padding.top`, `padding.bottom`, `padding.left`, `padding.right`
-- `margin` → token: `margin` (shorthand) or `margin.*`
+- `borderradius` → token: `border.radius` (shorthand — e.g. `"8px 8px 0px 0px"` for top-only rounding)
+- `borderwidth`, `bordercolor` → token: `border.width` (shorthand — e.g. `"{border.width.0.value} {border.width.0.value} {border.width.1.value} {border.width.0.value}"` for bottom-only border), `border.color`
+- `padding` → token: `padding` (shorthand ONLY — 1, 2, or 4 values e.g. `"4px 8px"`, NEVER `padding.top`/`padding.left` etc.)
+- `margin` → token: `margin` (shorthand ONLY — same format as padding)
 - `opacity` → token: `opacity`
 
 ## Style Precedence (lowest → highest)
